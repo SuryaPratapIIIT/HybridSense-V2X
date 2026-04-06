@@ -1,0 +1,21 @@
+# HybridSense-V2X — Python Dependencies
+# Install with:  pip install -r requirements.txt
+
+# ── Computer Vision & Detection ──────────────────────────────────────────────
+ultralytics>=8.0.0           # YOLOv8 object detection
+deep-sort-realtime>=1.3.2    # DeepSORT multi-object tracking
+opencv-python>=4.8.0         # Video capture and frame processing
+
+# ── Numerical / Signal Processing ────────────────────────────────────────────
+numpy>=1.24.0                # Array operations, noise generation
+filterpy>=1.4.5              # Kalman filter implementation
+
+# ── Networking / Async ───────────────────────────────────────────────────────
+websockets>=11.0             # Asyncio WebSocket server and client
+aiohttp>=3.9.0               # Health check HTTP server
+
+# ── Configuration ────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0         # Load .env file into os.environ
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+# (unittest is stdlib — no extra install needed)

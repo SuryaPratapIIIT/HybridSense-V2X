@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HybridSense-V2X | Real-Time Traffic Dashboard</title>
+  <meta name="description" content="Real-time smart traffic management dashboard powered by V2X communication, YOLOv8 detection, and MEC edge processing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- MEC DOWN warning banner -->
+  <div id="mec-warning-banner" class="mec-warning-banner hidden">
+    ⚡ MEC SERVER DOWN — Operating in ONBOARD FALLBACK Mode
+  </div>
+
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" stroke="url(#lg1)" stroke-width="2"/>
+          <path d="M8 20 L16 8 L24 20" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16" cy="22" r="2" fill="#00f5d4"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#7c3aed"/>
+              <stop offset="1" stop-color="#00f5d4"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="8" y1="8" x2="24" y2="20" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a78bfa"/>
+              <stop offset="1" stop-color="#00f5d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">HybridSense<span class="logo-v2x">-V2X</span></span>
+      </div>
+      <div class="header-subtitle">Smart Traffic Management System</div>
+    </div>
+    <div class="header-right">
+      <div class="connection-status" id="ws-status">
+        <span class="status-dot" id="ws-dot"></span>
+        <span id="ws-label">Connecting…</span>
+      </div>
+      <div class="timestamp" id="clock"></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Left: Map Canvas -->
+    <section class="map-section" aria-label="Traffic Map">
+      <div class="map-header">
+        <h1 class="map-title">Live Traffic View</h1>
+        <div class="map-controls">
+          <button class="btn-icon" id="btn-reset-view" title="Reset View" aria-label="Reset view">⟳</button>
+          <div class="zoom-level" id="zoom-indicator">1.0×</div>
+        </div>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="traffic-canvas" width="800" height="560" aria-label="Real-time vehicle positions on road map"></canvas>
+        <div class="canvas-overlay" id="no-data-msg">
+          <div class="spinner"></div>
+          <p id="overlay-msg">Connecting to MEC Server…</p>
+          <small id="overlay-sub">Make sure <code>run_all.py</code> is running</small>
+        </div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-swatch car"></span>Car</div>
+        <div class="legend-item"><span class="legend-swatch truck"></span>Truck/Bus</div>
+        <div class="legend-item"><span class="legend-swatch onboard"></span>Onboard</div>
+        <div class="legend-item"><span class="legend-swatch predicted"></span>Predicted</div>
+      </div>
+    </section>
+
+    <!-- Right: Side Panel -->
+    <aside class="side-panel" aria-label="System Status Panel">
+
+      <!-- System Status -->
+      <div class="panel-card">
+        <div class="card-title">System Status</div>
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="stat-label">MEC Status</span>
+            <span class="mec-pill" id="mec-pill">● UNKNOWN</span>
+          </div>
+          <div class="status-item">
+            <span class="stat-label">Active Mode</span>
+            <span class="mode-badge" id="mode-badge">—</span>
+          </div>
+          <div class="status-item">
+            <span class="stat-label">Total Vehicles</span>
+            <span class="stat-value" id="total-vehicles">0</span>
+          </div>
+          <div class="status-item">
+            <span class="stat-label">Nearby (&lt;50 m)</span>
+            <span class="stat-value" id="nearby-vehicles">0</span>
+          </div>
+          <div class="status-item">
+            <span class="stat-label">Avg Speed</span>
+            <span class="stat-value" id="avg-speed">— km/h</span>
+          </div>
+          <div class="status-item">
+            <span class="stat-label">Update Rate</span>
+            <span class="stat-value" id="update-rate">— /s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini throughput chart -->
+      <div class="panel-card">
+        <div class="card-title">Vehicle Count History</div>
+        <canvas id="history-chart" width="280" height="80" aria-label="Vehicle count over time"></canvas>
+      </div>
+
+      <!-- Vehicle List -->
+      <div class="panel-card vehicle-list-card">
+        <div class="card-title">
+          Tracked Vehicles
+          <span class="vehicle-count-badge" id="veh-count-badge">0</span>
+        </div>
+        <div class="vehicle-list" id="vehicle-list" role="list" aria-label="List of tracked vehicles">
+          <div class="empty-list" id="empty-list-msg">No vehicles detected</div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span>HybridSense-V2X © 2025 — Computer Networks Research Project</span>
+    <span id="packet-count">Packets received: 0</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
